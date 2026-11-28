@@ -1,3 +1,5 @@
+import { decodePolyline } from './polyline.js'
+
 // We keep all MBTA API calls in this file
 const BASE_URL = 'https://api-v3.mbta.com'
 
@@ -21,6 +23,33 @@ export async function getVehicles() {
 function formatTime(iso) {
   if (!iso) return ''
   return new Date(iso).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+}
+
+// We fetch every route, then the line shapes for each one
+export async function getRouteLines() {
+  const routesRes = await fetch(`${BASE_URL}/routes?filter[type]=0,1,2`, OPTIONS)
+  if (!routesRes.ok) {
+    throw new Error(`MBTA routes request failed: ${routesRes.status}`)
+  }
+  const routes = (await routesRes.json()).data
+
+  // The shapes endpoint needs a route filter, so we ask once per route
+  const perRoute = await Promise.all(
+    routes.map(async (route) => {
+      const res = await fetch(`${BASE_URL}/shapes?filter[route]=${route.id}`, OPTIONS)
+      if (!res.ok) return []
+      const json = await res.json()
+
+      return json.data.map((shape) => ({
+        key: `${route.id}-${shape.id}`,
+        routeId: route.id,
+        color: `#${route.attributes.color}`,
+        positions: decodePolyline(shape.attributes.polyline),
+      }))
+    })
+  )
+
+  return perRoute.flat()
 }
 
 // We fetch the stops and times for one trip
@@ -61,7 +90,10 @@ export async function getTripStops(tripId) {
       name: names[id] || id,
       time: formatTime(iso),
     }
+
   })
+
+  
 
   return { headsign: trip?.attributes.headsign, stops }
 }
