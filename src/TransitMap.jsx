@@ -17,8 +17,6 @@ function TransitMap() {
 
   return (
     <>
-      <p>Vehicles found: {vehicles.length}</p>
-
       <MapContainer
         center={[42.3601, -71.0589]}
         zoom={12}

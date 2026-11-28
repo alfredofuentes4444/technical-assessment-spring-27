@@ -14,11 +14,20 @@ const ROUTES = {
   'Green-E': { name: 'Green Line E', color: '#00843d' },
 }
 
+// We look up a route, and build commuter rail ones from their id
+function getRoute(routeId = '') {
+  if (ROUTES[routeId]) return ROUTES[routeId]
+  if (routeId.startsWith('CR-')) {
+    return { name: `${routeId.replace('CR-', '')} Line`, color: '#80276c' }
+  }
+  return { name: routeId, color: '#80276C' }
+}
+
 function VehiclePopup({ vehicle, routeId }) {
   const [trip, setTrip] = useState(null)
   const [error, setError] = useState(null)
   const tripId = vehicle.relationships.trip.data?.id
-  const route = ROUTES[routeId] || { name: routeId, color: '#888888' }
+  const route = ROUTES[routeId] || { name: routeId, color: '#80276C' }
 
   // We fetch the stops when the popup opens
   useEffect(() => {

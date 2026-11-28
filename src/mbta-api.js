@@ -7,7 +7,7 @@ const OPTIONS = {
 
 // We fetch the live subway vehicles and return the list
 export async function getVehicles() {
-  const res = await fetch(`${BASE_URL}/vehicles?filter[route_type]=0,1`, OPTIONS)
+  const res = await fetch(`${BASE_URL}/vehicles?filter[route_type]=0,1,2`, OPTIONS)
 
   if (!res.ok) {
     throw new Error(`MBTA request failed: ${res.status}`)
