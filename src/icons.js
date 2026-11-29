@@ -1,34 +1,37 @@
-import { Icon } from 'leaflet'
+import { divIcon } from 'leaflet'
 import redTrain from './assets/alfredo-mbta-icons/red-line-train-icon.png'
 import orangeTrain from './assets/alfredo-mbta-icons/orange-line-train-icon.png'
 import blueTrain from './assets/alfredo-mbta-icons/blue-line-train-icon.png'
 import greenTrain from './assets/alfredo-mbta-icons/green-line-train-icon.png'
 import purpleTrain from './assets/alfredo-mbta-icons/purple-line-train-icon.png'
 
-// We add these for the stations
 import redStation from './assets/alfredo-mbta-icons/red-line-station-icon.png'
 import orangeStation from './assets/alfredo-mbta-icons/orange-line-station-icon.png'
 import blueStation from './assets/alfredo-mbta-icons/blue-line-station-icon.png'
 import greenStation from './assets/alfredo-mbta-icons/green-line-station-icon.png'
 
-// We build one Leaflet icon from an image
-function makeIcon(url) {
-  return new Icon({
-    iconUrl: url,
-    iconSize: [32, 32],
-    iconAnchor: [16, 16],
-    popupAnchor: [0, -16],
+// We size by height only, so the image keeps its natural shape
+const TRAIN_HEIGHT = 26
+const STATION_HEIGHT = 20
+
+// We build an icon from an image, centered on its GPS point
+function makeIcon(url, height) {
+  return divIcon({
+    className: '',
+    html: `<img src="${url}" style="position:absolute;left:0;top:0;height:${height}px;width:auto;transform:translate(-50%,-50%);pointer-events:auto;" />`,
+    iconSize: [0, 0],
+    popupAnchor: [0, -height / 2],
   })
 }
 
 // We create each icon once and reuse it
 const ICONS = {
-  Red: makeIcon(redTrain),
-  Mattapan: makeIcon(redTrain),
-  Orange: makeIcon(orangeTrain),
-  Blue: makeIcon(blueTrain),
-  Green: makeIcon(greenTrain),
-  Purple: makeIcon(purpleTrain),
+  Red: makeIcon(redTrain, TRAIN_HEIGHT),
+  Mattapan: makeIcon(redTrain, TRAIN_HEIGHT),
+  Orange: makeIcon(orangeTrain, TRAIN_HEIGHT),
+  Blue: makeIcon(blueTrain, TRAIN_HEIGHT),
+  Green: makeIcon(greenTrain, TRAIN_HEIGHT),
+  Purple: makeIcon(purpleTrain, TRAIN_HEIGHT),
 }
 
 // We pick the icon from the route id (Green-B, Green-C, etc. all use Green)
@@ -39,21 +42,11 @@ export function getTrainIcon(routeId = '') {
   return ICONS[routeId] || ICONS.Red
 }
 
-// We build the station icons once (smaller than the trains)
-function makeStationIcon(url) {
-  return new Icon({
-    iconUrl: url,
-    iconSize: [20, 20],
-    iconAnchor: [10, 10],
-    popupAnchor: [0, -10],
-  })
-}
-
 const STATION_ICONS = {
-  Red: makeStationIcon(redStation),
-  Orange: makeStationIcon(orangeStation),
-  Blue: makeStationIcon(blueStation),
-  Green: makeStationIcon(greenStation),
+  Red: makeIcon(redStation, STATION_HEIGHT),
+  Orange: makeIcon(orangeStation, STATION_HEIGHT),
+  Blue: makeIcon(blueStation, STATION_HEIGHT),
+  Green: makeIcon(greenStation, STATION_HEIGHT),
 }
 
 // We pick the icon from the first line that serves the station

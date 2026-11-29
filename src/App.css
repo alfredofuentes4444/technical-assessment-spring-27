@@ -1,6 +1,13 @@
-/* We style the page header */
+/* We make the page a column that is exactly the height of the screen */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
 .header {
-  padding: 20px;
+  flex: none;
+  padding: 10px 14px;
   background: #003da5;
   color: white;
 }
@@ -9,11 +16,8 @@
   margin: 0;
 }
 
-.header p {
-  margin: 4px 0 0;
-}
-
-/* We add spacing around the main content */
+/* The map area takes all the space under the header */
 .content {
-  padding: 10px;
+  flex: 1;
+  position: relative;
 }

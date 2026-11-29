@@ -46,15 +46,27 @@ function TransitMap() {
   }, [])
 
   return (
-    <>
-      <button onClick={() => setAutoRefresh(!autoRefresh)}>
+    // We stretch this wrapper over the whole map area
+    <div style={{ position: 'absolute', inset: 0 }}>
+      {/* We float the toggle over the map, above Leaflet's layers */}
+      <button
+        onClick={() => setAutoRefresh(!autoRefresh)}
+        style={{
+          position: 'absolute',
+          top: 10,
+          right: 10,
+          zIndex: 1000,
+          padding: '8px 12px',
+          cursor: 'pointer',
+        }}
+      >
         Auto-refresh: {autoRefresh ? 'On' : 'Off'}
       </button>
 
       <MapContainer
         center={[42.3601, -71.0589]}
-        zoom={11}
-        style={{ height: '75vh', width: '100%' }}
+        zoom={12}
+        style={{ height: '100%', width: '100%' }}
       >
         <TileLayer
           attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
@@ -108,7 +120,7 @@ function TransitMap() {
             )
           })}
       </MapContainer>
-    </>
+    </div>
   )
 }
 

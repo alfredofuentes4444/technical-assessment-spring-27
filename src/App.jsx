@@ -11,10 +11,6 @@ function App() {
       <main className="content">
         <TransitMap />
       </main>
-
-      <div>
-
-      </div>
     </div>
   )
 }
