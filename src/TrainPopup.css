@@ -103,3 +103,20 @@
   font-size: 12px;
   color: #666666;
 }
+
+/* We make the arriving stop blink */
+@keyframes blink {
+  50% {
+    opacity: 0.15;
+  }
+}
+
+.stop.arriving .stop-label {
+  color: var(--line-color);
+  animation: blink 1s infinite;
+}
+
+.stop.arriving .dot {
+  background-color: var(--line-color);
+  animation: blink 1s infinite;
+}

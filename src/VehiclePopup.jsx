@@ -20,14 +20,14 @@ function getRoute(routeId = '') {
   if (routeId.startsWith('CR-')) {
     return { name: `${routeId.replace('CR-', '')} Line`, color: '#80276c' }
   }
-  return { name: routeId, color: '#80276C' }
+  return { name: routeId, color: '#888888' }
 }
 
 function VehiclePopup({ vehicle, routeId }) {
   const [trip, setTrip] = useState(null)
   const [error, setError] = useState(null)
   const tripId = vehicle.relationships.trip.data?.id
-  const route = ROUTES[routeId] || { name: routeId, color: '#80276C' }
+  const route = getRoute(routeId)
 
   // We fetch the stops when the popup opens
   useEffect(() => {
@@ -49,9 +49,16 @@ function VehiclePopup({ vehicle, routeId }) {
   let i = trip.stops.findIndex((s) => s.sequence >= current)
   if (i === -1) i = trip.stops.length - 1
 
+  // We check if the train is about to reach the next stop
+  const isArriving = vehicle.attributes.current_status === 'INCOMING_AT'
+
   const stops = [
     { label: 'Previous Stop', stop: trip.stops[i - 1], past: true },
-    { label: 'Next Stop', stop: trip.stops[i] },
+    {
+      label: isArriving ? 'Now arriving' : 'Next Stop',
+      stop: trip.stops[i],
+      arriving: isArriving,
+    },
     { label: 'Upcoming Stop', stop: trip.stops[i + 1] },
   ]
     .filter((s) => s.stop)
@@ -60,6 +67,7 @@ function VehiclePopup({ vehicle, routeId }) {
       name: s.stop.name,
       time: s.stop.time,
       past: s.past,
+      arriving: s.arriving,
     }))
 
   return (

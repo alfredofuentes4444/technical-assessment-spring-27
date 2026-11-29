@@ -13,7 +13,10 @@ function TrainPopup({ routeName, color, destination, stops }) {
       {/* We pass the line color to the CSS as a variable */}
       <div className="stops" style={{ '--line-color': color }}>
         {stops.map((s) => (
-          <div key={s.label} className={s.past ? 'stop past' : 'stop'}>
+          <div
+            key={s.name + s.label}
+            className={`stop${s.past ? ' past' : ''}${s.arriving ? ' arriving' : ''}`}
+          >
             <div className="dot"></div>
             <div className="stop-label">{s.label}</div>
             <div className="stop-name">{s.name}</div>
