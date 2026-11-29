@@ -7,7 +7,7 @@ const OPTIONS = {
   headers: { 'x-api-key': import.meta.env.VITE_MBTA_KEY },
 }
 
-// We fetch the live subway vehicles and return the list
+// We fetch the live vehicles and return the list
 export async function getVehicles() {
   const res = await fetch(`${BASE_URL}/vehicles?filter[route_type]=0,1,2`, OPTIONS)
 
@@ -90,10 +90,89 @@ export async function getTripStops(tripId) {
       name: names[id] || id,
       time: formatTime(iso),
     }
-
   })
 
-  
-
   return { headsign: trip?.attributes.headsign, stops }
+}
+
+const SUBWAY_ROUTES = ['Red', 'Orange', 'Blue', 'Mattapan', 'Green-B', 'Green-C', 'Green-D', 'Green-E']
+
+// We fetch the stations for each subway line and merge the shared ones
+export async function getStations() {
+  const perRoute = await Promise.all(
+    SUBWAY_ROUTES.map(async (routeId) => {
+      const res = await fetch(
+        `${BASE_URL}/stops?filter[route]=${routeId}&filter[location_type]=1`,
+        OPTIONS
+      )
+      if (!res.ok) return []
+      const json = await res.json()
+      return json.data.map((s) => ({
+        id: s.id,
+        name: s.attributes.name,
+        latitude: s.attributes.latitude,
+        longitude: s.attributes.longitude,
+        routeId,
+      }))
+    })
+  )
+
+  // A station like Park Street shows up on several lines, so we collect them
+  const byId = {}
+  for (const stop of perRoute.flat()) {
+    if (!byId[stop.id]) {
+      byId[stop.id] = { ...stop, routes: [] }
+    }
+    byId[stop.id].routes.push(stop.routeId)
+  }
+  return Object.values(byId)
+}
+
+// We fetch the next trains at one station, grouped by destination
+export async function getStationArrivals(stopId, routes = []) {
+  // We only ask for the subway lines that serve this station, so no buses
+  const routeFilter = routes.length ? `&filter[route]=${routes.join(',')}` : ''
+
+  const res = await fetch(
+    `${BASE_URL}/predictions?filter[stop]=${stopId}${routeFilter}&include=trip,vehicle`,
+    OPTIONS
+  )
+  if (!res.ok) {
+    throw new Error(`MBTA predictions request failed: ${res.status}`)
+  }
+  const json = await res.json()
+
+  // We map trip ids to destinations and vehicle ids to train numbers
+  const headsigns = {}
+  const labels = {}
+  for (const item of json.included || []) {
+    if (item.type === 'trip') headsigns[item.id] = item.attributes.headsign
+    if (item.type === 'vehicle') labels[item.id] = item.attributes.label
+  }
+
+  // We keep upcoming predictions only, soonest first
+  const upcoming = json.data
+    .map((p) => ({
+      iso: p.attributes.arrival_time || p.attributes.departure_time,
+      tripId: p.relationships.trip.data?.id,
+      vehicleId: p.relationships.vehicle.data?.id,
+    }))
+    .filter((p) => p.iso && new Date(p.iso) > new Date())
+    .sort((a, b) => new Date(a.iso) - new Date(b.iso))
+
+  // We group by destination and keep the next 3 for each
+  const groups = {}
+  for (const p of upcoming) {
+    const headsign = headsigns[p.tripId] || 'Unknown'
+    if (!groups[headsign]) groups[headsign] = []
+    if (groups[headsign].length < 3) {
+      const label = labels[p.vehicleId]
+      groups[headsign].push({
+        train: label ? `Train ${label}` : 'Train',
+        time: formatTime(p.iso),
+      })
+    }
+  }
+
+  return Object.entries(groups).map(([headsign, arrivals]) => ({ headsign, arrivals }))
 }
