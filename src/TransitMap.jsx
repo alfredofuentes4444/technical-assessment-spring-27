@@ -50,17 +50,11 @@ function TransitMap() {
     <div style={{ position: 'absolute', inset: 0 }}>
       {/* We float the toggle over the map, above Leaflet's layers */}
       <button
+        className={`refresh-btn ${autoRefresh ? 'on' : 'off'}`}
         onClick={() => setAutoRefresh(!autoRefresh)}
-        style={{
-          position: 'absolute',
-          top: 10,
-          right: 10,
-          zIndex: 1000,
-          padding: '8px 12px',
-          cursor: 'pointer',
-        }}
       >
-        Auto-refresh: {autoRefresh ? 'On' : 'Off'}
+        <span className="refresh-dot"></span>
+        {autoRefresh ? 'Live' : 'Paused'}
       </button>
 
       <MapContainer
